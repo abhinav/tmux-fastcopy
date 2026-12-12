@@ -2,3 +2,5 @@
 /cover.*
 /dist
 /changes.*.txt
+/result
+/.direnv
