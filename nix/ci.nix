@@ -120,8 +120,7 @@
       name = "Cache Nix builds";
       uses = "DeterminateSystems/magic-nix-cache-action@v15";
       "with" = {
-        use-gha-cache = "enabled";
-        use-flakehub = "disabled";
+        diff-store = true;
       };
     }
   ];
