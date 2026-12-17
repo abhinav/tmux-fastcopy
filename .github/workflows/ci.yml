@@ -11,8 +11,6 @@ jobs:
       uses: DeterminateSystems/determinate-nix-action@v3.25.0
     - name: Cache Nix builds
       uses: DeterminateSystems/magic-nix-cache-action@v15
-      with:
-        diff-store: true
     - name: Check generated CI workflow
       run: nix build -L --no-link '.#checks.x86_64-linux.ci-workflow'
     - name: Check GitHub Actions lockfile
@@ -37,8 +35,6 @@ jobs:
       uses: DeterminateSystems/determinate-nix-action@v3.25.0
     - name: Cache Nix builds
       uses: DeterminateSystems/magic-nix-cache-action@v15
-      with:
-        diff-store: true
     - id: build
       name: Integration test / tmux ${{ matrix.tmux }}
       run: "out=$(nix build -L --no-link '.#checks.x86_64-linux.${{ matrix.check }}' --print-out-paths)\nprintf 'out=%s\\n' \"$out\" >> \"$GITHUB_OUTPUT\"\n"
@@ -82,8 +78,6 @@ jobs:
       uses: DeterminateSystems/determinate-nix-action@v3.25.0
     - name: Cache Nix builds
       uses: DeterminateSystems/magic-nix-cache-action@v15
-      with:
-        diff-store: true
     - id: build
       name: Unit test
       run: "out=$(nix build -L --no-link '.#checks.x86_64-linux.unit' --print-out-paths)\nprintf 'out=%s\\n' \"$out\" >> \"$GITHUB_OUTPUT\"\n"

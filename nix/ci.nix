@@ -119,9 +119,6 @@
     {
       name = "Cache Nix builds";
       uses = "DeterminateSystems/magic-nix-cache-action@v15";
-      "with" = {
-        diff-store = true;
-      };
     }
   ];
 
