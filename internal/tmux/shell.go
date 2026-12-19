@@ -10,10 +10,10 @@ import (
 	"github.com/abhinav/tmux-fastcopy/internal/log"
 )
 
-const (
-	_defaultTmux = "tmux"
-	_defaultEnv  = "/usr/bin/env"
-)
+const _defaultTmux = "tmux"
+
+// Build systems can override _defaultEnv with the Go linker's -X flag.
+var _defaultEnv = "/usr/bin/env"
 
 // minimal hook to change how exec.Cmd are run. Tests will provide a different
 // implementation.
@@ -33,7 +33,7 @@ type ShellDriver struct {
 	// Path to the tmux executable. Defaults to "tmux".
 	Path string
 
-	// Path to the env command. Defaults to /usr/bin/env.
+	// Path to the env command. Uses the build's default when empty.
 	Env string
 
 	log  *log.Logger
@@ -111,7 +111,7 @@ func (s *ShellDriver) NewSession(req NewSessionRequest) ([]byte, error) {
 	// We could use the -e flg to set the environment variables, but that
 	// was added in tmux 3.2. Instead, use,
 	//
-	//   /usr/bin/env K1=V1 K2=V2 cmd "$1" "$2" ...
+	//   env K1=V1 K2=V2 cmd "$1" "$2" ...
 	if len(req.Env) > 0 {
 		if len(req.Command) == 0 {
 			return nil, errors.New("env can be set only if command is set")

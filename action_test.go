@@ -210,17 +210,17 @@ func TestArgAction_RegexesEnv(t *testing.T) {
 
 	var buff bytes.Buffer
 	action := argAction{
-		Cmd:        "bash",
-		BeforeArgs: []string{"-c", "env"},
-		Log:        log.New(&buff),
+		Cmd: "env",
+		Log: log.New(&buff),
 		Environ: func() []string {
 			return []string{"FOO=bar"}
 		},
 	}
 	require.NoError(t, action.Run(fastcopy.Selection{
-		Text:     "foo",
+		Text:     "SELECTED=foo",
 		Matchers: []string{"x", "y"},
 	}))
-	assert.Contains(t, buff.String(), "[bash] FASTCOPY_REGEX_NAME=x y\n")
-	assert.Contains(t, buff.String(), "[bash] FOO=bar\n")
+	assert.Contains(t, buff.String(), "[env] FASTCOPY_REGEX_NAME=x y\n")
+	assert.Contains(t, buff.String(), "[env] FOO=bar\n")
+	assert.Contains(t, buff.String(), "[env] SELECTED=foo\n")
 }

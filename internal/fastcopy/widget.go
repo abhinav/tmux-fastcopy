@@ -74,8 +74,6 @@ type Handler interface {
 	HandleSelection(Selection)
 }
 
-//go:generate mockgen -destination mock_handler_test.go -package fastcopy github.com/abhinav/tmux-fastcopy/internal/fastcopy Handler
-
 // WidgetConfig configures the fastcopy widget.
 type WidgetConfig struct {
 	// Text to display on the widget.

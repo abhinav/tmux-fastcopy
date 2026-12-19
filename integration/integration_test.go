@@ -612,6 +612,7 @@ func (cfg *fakeEnvConfig) Build(t testing.TB) *fakeEnv {
 func (e *fakeEnv) Environ() []string {
 	return []string{
 		"HOME=" + e.Home,
+		"PATH=" + os.Getenv("PATH"),
 		"TERM=screen",
 		"TMUX_TMPDIR=" + e.TmpDir,
 		"TMUX_EXE=" + e.Tmux,

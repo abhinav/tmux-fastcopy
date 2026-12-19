@@ -57,7 +57,7 @@ func TestNewSessionArgs(t *testing.T) {
 				Env:     []string{"FOO=bar", "BAZ=qux"},
 				Command: []string{"/bin/bash"},
 			},
-			want: []string{"new-session", "/usr/bin/env", "FOO=bar", "BAZ=qux", "/bin/bash"},
+			want: []string{"new-session", _defaultEnv, "FOO=bar", "BAZ=qux", "/bin/bash"},
 		},
 	}
 

@@ -4,31 +4,22 @@
 version: 'v0.0.3'
 workflows:
     '.github/workflows/ci.yml':
-        - 'actions/cache@caa296126883cff596d87d8935842f9db880ef25'
-        - 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803'
-        - 'codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f'
-        - 'jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c'
+        - 'actions/checkout@v6.1.0'
+        - 'codecov/codecov-action@v7.0.0'
+        - 'determinatesystems/determinate-nix-action@v3.25.0'
+        - 'determinatesystems/magic-nix-cache-action@v15'
     '.github/workflows/release.yml':
         - 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803'
         - 'actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16'
         - 'goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de'
         - 'taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39'
-    '.github/workflows/stitchmd.yml':
-        - 'abhinav/stitchmd-action@ae7594a69ac0b21b6df6fd4358cb448bdd14c246'
-        - 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803'
-        - 'stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c'
 dependencies:
-    'abhinav/stitchmd-action@ae7594a69ac0b21b6df6fd4358cb448bdd14c246':
-        ref: 'v2.0.0'
-        commit: 'sha1-ae7594a69ac0b21b6df6fd4358cb448bdd14c246'
-        owner_id: 41730
-        repo_id: 631115631
-    'actions/cache@caa296126883cff596d87d8935842f9db880ef25':
-        ref: 'v5.1.0'
-        commit: 'sha1-caa296126883cff596d87d8935842f9db880ef25'
-        owner_id: 44036562
-        repo_id: 215566462
     'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803':
+        ref: 'v6.1.0'
+        commit: 'sha1-d23441a48e516b6c34aea4fa41551a30e30af803'
+        owner_id: 44036562
+        repo_id: 197814629
+    'actions/checkout@v6.1.0':
         ref: 'v6.1.0'
         commit: 'sha1-d23441a48e516b6c34aea4fa41551a30e30af803'
         owner_id: 44036562
@@ -43,28 +34,35 @@ dependencies:
         commit: 'sha1-924ae3a1cded613372ab5595356fb5720e22ba16'
         owner_id: 44036562
         repo_id: 192624594
-    'codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f':
+    'codecov/codecov-action@v7.0.0':
         ref: 'v7.0.0'
         commit: 'sha1-fb8b3582c8e4def4969c97caa2f19720cb33a72f'
         owner_id: 8226205
         repo_id: 200299178
         uses:
             - 'actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd'
+    'determinatesystems/determinate-nix-action@v3.25.0':
+        ref: 'v3.25.0'
+        commit: 'sha1-cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f'
+        owner_id: 80991770
+        repo_id: 983748827
+        uses:
+            - 'determinatesystems/nix-installer-action@c8249a3f7a40404c74628cf4686960563414c544'
+    'determinatesystems/magic-nix-cache-action@v15':
+        ref: 'v15'
+        commit: 'sha1-84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7'
+        owner_id: 80991770
+        repo_id: 657706878
+    'determinatesystems/nix-installer-action@c8249a3f7a40404c74628cf4686960563414c544':
+        ref: 'main'
+        commit: 'sha1-c8249a3f7a40404c74628cf4686960563414c544'
+        owner_id: 80991770
+        repo_id: 588678074
     'goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de':
         ref: 'v7.3.0'
         commit: 'sha1-a4f02ab5355a589de60d917a659ce617ed19b3de'
         owner_id: 24697112
         repo_id: 209873006
-    'jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c':
-        ref: 'v4.3.0'
-        commit: 'sha1-c2a87611a18de5b3828c5652fe268e992400cb5c'
-        owner_id: 216188
-        repo_id: 738284564
-    'stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c':
-        ref: 'v7.2.1'
-        commit: 'sha1-d0b01107b5db882071f96de5dd4b54961ea93f4c'
-        owner_id: 1080923
-        repo_id: 191163758
     'taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39':
         ref: 'v2.90.3'
         commit: 'sha1-cfdb7ed4ccc7c7dce37759eae89dc5674b469b39'

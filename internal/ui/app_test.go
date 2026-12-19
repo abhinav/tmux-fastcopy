@@ -2,7 +2,9 @@ package ui
 
 import (
 	"bytes"
+	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/abhinav/tmux-fastcopy/internal/log"
@@ -28,33 +30,50 @@ func TestAppEvents(t *testing.T) {
 	}
 
 	t.Run("resize", func(t *testing.T) {
+		const (
+			initialWidth, initialHeight = 80, 40
+			resizedWidth, resizedHeight = 100, 60
+			drawTimeout                 = 5 * time.Second
+		)
+
 		ctrl := gomock.NewController(t)
-		term, scr, fini := NewTestScreen(t, 80, 40)
+		term, scr, fini := NewTestScreen(t, initialWidth, initialHeight)
 		widget := NewMockWidget(ctrl)
-		drawn := make(chan struct{})
-		drawCalls := 0
+		initialDraw := make(chan struct{})
+		resizedDraw := make(chan struct{})
+		notifyInitialDraw := sync.OnceFunc(func() { close(initialDraw) })
+		notifyResizedDraw := sync.OnceFunc(func() { close(resizedDraw) })
 		widget.EXPECT().
 			Draw(gomock.Any()).
 			AnyTimes().
 			Do(func(any) {
-				drawCalls++
-				if drawCalls == 2 {
-					close(drawn)
+				width, height := scr.Size()
+				switch {
+				case width == initialWidth && height == initialHeight:
+					notifyInitialDraw()
+				case width == resizedWidth && height == resizedHeight:
+					notifyResizedDraw()
 				}
 			})
 		app := newApp(scr, widget)
 		app.Start()
-		defer func() {
+		t.Cleanup(func() {
 			app.Stop()
 			assert.NoError(t, app.Wait())
 			fini()
-		}()
+		})
 
-		term.SetSize(vt.Coord{X: 100, Y: 60})
 		select {
-		case <-drawn:
-		case <-time.After(100 * time.Millisecond):
-			t.Fatal("widget was not redrawn after resize")
+		case <-initialDraw:
+		case <-time.After(drawTimeout):
+			t.Fatal("widget was not drawn at the initial size")
+		}
+
+		term.SetSize(vt.Coord{X: resizedWidth, Y: resizedHeight})
+		select {
+		case <-resizedDraw:
+		case <-time.After(drawTimeout):
+			t.Fatal("widget was not redrawn at the new size")
 		}
 	})
 
@@ -127,33 +146,24 @@ func TestAppEvents(t *testing.T) {
 func TestAppStopWithoutPendingInput(t *testing.T) {
 	t.Parallel()
 
-	ctrl := gomock.NewController(t)
-	_, scr, fini := NewTestScreen(t, 80, 40)
-	defer fini()
+	synctest.Test(t, func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+		screen := &idleTestScreen{events: make(chan tcell.Event)}
+		widget := NewMockWidget(ctrl)
+		widget.EXPECT().Draw(screen)
 
-	widget := NewMockWidget(ctrl)
-	widget.EXPECT().Draw(gomock.Any()).AnyTimes()
+		app := App{
+			Root:   widget,
+			Screen: screen,
+			Log:    logtest.NewLogger(t),
+		}
+		app.Start()
 
-	app := App{
-		Root:   widget,
-		Screen: scr,
-		Log:    logtest.NewLogger(t),
-	}
-	app.Start()
-
-	done := make(chan error, 1)
-	go func() {
-		done <- app.Wait()
-	}()
-
-	app.Stop()
-
-	select {
-	case err := <-done:
-		assert.NoError(t, err)
-	case <-time.After(100 * time.Millisecond):
-		t.Fatal("Wait did not unblock after Stop")
-	}
+		// Wait for the event loop to block on the empty queue before stopping it.
+		synctest.Wait()
+		app.Stop()
+		require.NoError(t, app.Wait())
+	})
 }
 
 func TestAppPanic(t *testing.T) {
@@ -222,3 +232,15 @@ func TestAppPanic(t *testing.T) {
 		assertPanic(t, &app, &buff)
 	})
 }
+
+type idleTestScreen struct {
+	tcell.Screen
+
+	events chan tcell.Event
+}
+
+func (*idleTestScreen) Clear() {}
+
+func (*idleTestScreen) Show() {}
+
+func (s *idleTestScreen) EventQ() chan tcell.Event { return s.events }

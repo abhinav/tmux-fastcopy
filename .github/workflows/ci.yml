@@ -1,110 +1,100 @@
-name: CI
-
-on:
-  push:
-    branches: [ main ]
-  pull_request:
-    branches: [ '*' ]
-  workflow_dispatch:
-
+%YAML 1.1
+---
 jobs:
-
-  lint:
-    name: Lint
+  checks:
+    name: Checks
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      name: Check out repository
-    - name: Set up mise
-      uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        cache_key_prefix: mise-v0-stable
-    - run: mise run lint
-
-  test:
-    runs-on: ubuntu-latest
-    name: Unit Test
-
-    steps:
-    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      name: Check out repository
-    - name: Set up mise
-      uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        cache_key_prefix: mise-v0-stable
-    - name: Build tmux-fastcopy
-      run: mise run build
-    - name: Test
-      run: mise run cover:unit
-    - name: Coverage
-      uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v6
-      with:
-        files: ./cover.out
-
+    - name: Check out repository
+      uses: actions/checkout@v6.1.0
+    - name: Install Nix
+      uses: DeterminateSystems/determinate-nix-action@v3.25.0
+    - name: Cache Nix builds
+      uses: DeterminateSystems/magic-nix-cache-action@v15
+    - name: Check generated CI workflow
+      run: nix build -L --no-link '.#checks.x86_64-linux.ci-workflow'
+    - name: Check GitHub Actions lockfile
+      run: nix build -L --no-link '.#checks.x86_64-linux.actions-lock'
+    - name: Run golangci-lint
+      run: nix build -L --no-link '.#checks.x86_64-linux.golangci-lint-integration'
+    - name: Run golangci-lint
+      run: nix build -L --no-link '.#checks.x86_64-linux.golangci-lint-main'
+    - name: Check generated Go mocks
+      run: nix build -L --no-link '.#checks.x86_64-linux.mockgen'
+    - name: Check README.md
+      run: nix build -L --no-link '.#checks.x86_64-linux.readme'
+    - name: Check Go module dependencies
+      run: "nix develop -c bash -ec '\n  go mod tidy -diff\n  go -C integration mod tidy -diff\n'\n"
   integration:
+    name: Integration test / tmux ${{ matrix.tmux }}
     runs-on: ubuntu-latest
-    name: Integration Test / Tmux ${{ matrix.tmux-version }}
-    strategy:
-      matrix:
-        tmux-version:
-          - "3.6a"
-          - "3.5a"
-          - "3.4"
-          - "3.3a"
-          - "3.2a"
-          - "3.1c"
-          - "3.0a"
-          - "2.9a"
-          - "2.8"
-          - "2.7"
-
     steps:
-    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      name: Check out repository
-    - name: Set up mise
-      uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        cache_key_prefix: mise-v0-stable
-
-    - name: Checkout Tmux
-      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      with:
-        repository: tmux/tmux
-        ref: ${{ matrix.tmux-version }}
-        path: src/tmux
-    - name: Load cached Tmux
-      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
-      with:
-        path: ~/.local
-        key: ${{ runner.os }}-tmux-${{ matrix.tmux-version }}
-
-    - name: Download and install dependencies
-      run: |
-        sudo apt-get install -y libevent-dev libncurses-dev
-    - name: Install Tmux
-      working-directory: src/tmux
-      run: |
-        if [[ ! -x "$HOME/.local/bin/tmux" ]]; then
-          sh autogen.sh
-          ./configure --prefix="$HOME/.local"
-          make install
-        else
-          echo "Using cached tmux"
-        fi
-
-    - name: Build tmux-fastcopy
-      run: mise run build
-
-    - name: Integration test
-      run: mise run cover:integration
-
+    - name: Check out repository
+      uses: actions/checkout@v6.1.0
+    - name: Install Nix
+      uses: DeterminateSystems/determinate-nix-action@v3.25.0
+    - name: Cache Nix builds
+      uses: DeterminateSystems/magic-nix-cache-action@v15
+    - id: build
+      name: Integration test / tmux ${{ matrix.tmux }}
+      run: "out=$(nix build -L --no-link '.#checks.x86_64-linux.${{ matrix.check }}' --print-out-paths)\nprintf 'out=%s\\n' \"$out\" >> \"$GITHUB_OUTPUT\"\n"
     - name: Upload coverage
-      uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v6
+      uses: codecov/codecov-action@v7.0.0
       with:
-        files: ./cover.integration.out
+        disable_search: true
+        files: ${{ steps.build.outputs.out }}/cover.integration.out
+        token: ${{ secrets.CODECOV_TOKEN }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - check: integration-2_7
+          tmux: '2.7'
+        - check: integration-2_8
+          tmux: '2.8'
+        - check: integration-2_9a
+          tmux: 2.9a
+        - check: integration-3_0a
+          tmux: 3.0a
+        - check: integration-3_1c
+          tmux: 3.1c
+        - check: integration-3_2a
+          tmux: 3.2a
+        - check: integration-3_3a
+          tmux: 3.3a
+        - check: integration-3_4
+          tmux: '3.4'
+        - check: integration-3_5a
+          tmux: 3.5a
+        - check: integration-3_6a
+          tmux: 3.6a
+  unit:
+    name: Unit test
+    runs-on: ubuntu-latest
+    steps:
+    - name: Check out repository
+      uses: actions/checkout@v6.1.0
+    - name: Install Nix
+      uses: DeterminateSystems/determinate-nix-action@v3.25.0
+    - name: Cache Nix builds
+      uses: DeterminateSystems/magic-nix-cache-action@v15
+    - id: build
+      name: Unit test
+      run: "out=$(nix build -L --no-link '.#checks.x86_64-linux.unit' --print-out-paths)\nprintf 'out=%s\\n' \"$out\" >> \"$GITHUB_OUTPUT\"\n"
+    - name: Upload coverage
+      uses: codecov/codecov-action@v7.0.0
+      with:
+        disable_search: true
+        files: ${{ steps.build.outputs.out }}/cover.out
+        token: ${{ secrets.CODECOV_TOKEN }}
+name: CI
+'on':
+  pull_request:
+    branches:
+    - '*'
+  push:
+    branches:
+    - main
+  workflow_dispatch: {}
+permissions:
+  contents: read
