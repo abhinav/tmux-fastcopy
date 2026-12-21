@@ -6,7 +6,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - name: Check out repository
-      uses: actions/checkout@v6.1.0
+      uses: actions/checkout@v7.0.1
     - name: Install Nix
       uses: DeterminateSystems/determinate-nix-action@v3.25.0
     - name: Cache Nix builds
@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - name: Check out repository
-      uses: actions/checkout@v6.1.0
+      uses: actions/checkout@v7.0.1
     - name: Install Nix
       uses: DeterminateSystems/determinate-nix-action@v3.25.0
     - name: Cache Nix builds
@@ -73,7 +73,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - name: Check out repository
-      uses: actions/checkout@v6.1.0
+      uses: actions/checkout@v7.0.1
     - name: Install Nix
       uses: DeterminateSystems/determinate-nix-action@v3.25.0
     - name: Cache Nix builds
