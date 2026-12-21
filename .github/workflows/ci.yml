@@ -39,7 +39,7 @@ jobs:
       name: Integration test / tmux ${{ matrix.tmux }}
       run: "out=$(nix build -L --no-link '.#checks.x86_64-linux.${{ matrix.check }}' --print-out-paths)\nprintf 'out=%s\\n' \"$out\" >> \"$GITHUB_OUTPUT\"\n"
     - name: Upload coverage
-      uses: codecov/codecov-action@v7.0.0
+      uses: codecov/codecov-action@v7.1.1
       with:
         disable_search: true
         files: ${{ steps.build.outputs.out }}/cover.integration.out
@@ -82,7 +82,7 @@ jobs:
       name: Unit test
       run: "out=$(nix build -L --no-link '.#checks.x86_64-linux.unit' --print-out-paths)\nprintf 'out=%s\\n' \"$out\" >> \"$GITHUB_OUTPUT\"\n"
     - name: Upload coverage
-      uses: codecov/codecov-action@v7.0.0
+      uses: codecov/codecov-action@v7.1.1
       with:
         disable_search: true
         files: ${{ steps.build.outputs.out }}/cover.out
