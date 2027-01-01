@@ -17,4 +17,8 @@ if [ ! -x "$FASTCOPY_EXE" ]; then
 	fi
 fi
 
-tmux bind-key "$FASTCOPY_KEY" run-shell -b "$FASTCOPY_EXE"
+if [[ "$(tmux show-option -gqv @fastcopy-no-prefix)" == on ]]; then
+	tmux bind-key -n "$FASTCOPY_KEY" run-shell -b "$FASTCOPY_EXE"
+else
+	tmux bind-key "$FASTCOPY_KEY" run-shell -b "$FASTCOPY_EXE"
+fi
